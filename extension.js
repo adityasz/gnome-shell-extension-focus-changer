@@ -137,6 +137,12 @@ export default class FocusChanger extends Extension {
         return rect.y - rect.height / 2;
     }
 
+    // The original code for this function was weird: It focused occluded
+    // windows if they were "better" in some arbitrary way.
+    //
+    // This is a quick and dirty fix for my common use case: Focus left/right
+    // splits on a workspace that also has occluded full screen (maximized)
+    // windows.
     _getBestCandidate(id, monitor, activeRect) {
         const windows = this._getAllWindows(monitor);
         const x = this._getCenterX(activeRect);
@@ -148,114 +154,16 @@ export default class FocusChanger extends Extension {
 
         switch (id) {
             case SCHEMA_FOCUS_UP:
-                windows.forEach(w => {
-                    const rect = w.get_frame_rect();
-                    if (this._getCenterY(rect) < y) {
-                        if (!bestCandidate) {
-                            bestCandidate = w;
-                        } else {
-                            const bestRect = bestCandidate.get_frame_rect();
-                            if (
-                                this._getCenterX(rect) ===
-                                    this._getCenterX(bestRect) &&
-                                this._getCenterY(rect) >
-                                    this._getCenterY(bestRect)
-                            )
-                                bestCandidate = w;
-                            else if (
-                                this._getCenterX(rect) !==
-                                    this._getCenterX(bestRect) &&
-                                Math.abs(x - this._getCenterX(rect)) <
-                                    Math.abs(x - this._getCenterX(bestRect))
-                            )
-                                bestCandidate = w;
-                        }
-                    }
-                });
+				bestCandidate = windows.find(w => this._getCenterY(w.get_frame_rect()) < y);
                 break;
             case SCHEMA_FOCUS_DOWN:
-                windows.forEach(w => {
-                    const rect = w.get_frame_rect();
-                    if (this._getCenterY(rect) > y) {
-                        if (!bestCandidate) {
-                            bestCandidate = w;
-                        } else {
-                            const bestRect = bestCandidate.get_frame_rect();
-                            if (
-                                this._getCenterX(rect) ===
-                                    this._getCenterX(bestRect) &&
-                                this._getCenterY(rect) <
-                                    this._getCenterY(bestRect)
-                            )
-                                bestCandidate = w;
-                            else if (
-                                this._getCenterX(rect) !==
-                                    this._getCenterX(bestRect) &&
-                                Math.abs(x - this._getCenterX(rect)) <
-                                    Math.abs(x - this._getCenterX(bestRect))
-                            )
-                                bestCandidate = w;
-                        }
-                    }
-                });
+	            bestCandidate = windows.find(w => this._getCenterY(w.get_frame_rect()) > y);
                 break;
             case SCHEMA_FOCUS_RIGHT:
-                windows.forEach(w => {
-                    const rect = w.get_frame_rect();
-                    if (this._getCenterX(rect) > x) {
-                        if (!bestCandidate) {
-                            bestCandidate = w;
-                        } else {
-                            const bestRect = bestCandidate.get_frame_rect();
-                            if (
-                                this._getCenterY(rect) ===
-                                    this._getCenterY(bestRect) &&
-                                this._getCenterX(rect) <
-                                    this._getCenterX(bestRect)
-                            )
-                                bestCandidate = w;
-                            else if (
-                                this._getCenterY(rect) !==
-                                    this._getCenterY(bestRect) &&
-                                Math.abs(y - this._getCenterY(rect)) <
-                                    Math.abs(
-                                        this._getCenterY(activeRect) -
-                                            this._getCenterY(bestRect)
-                                    )
-                            )
-                                bestCandidate = w;
-                        }
-                    }
-                });
+	            bestCandidate = windows.find(w => this._getCenterX(w.get_frame_rect()) > x);
                 break;
             case SCHEMA_FOCUS_LEFT:
-                windows.forEach(w => {
-                    const rect = w.get_frame_rect();
-                    if (this._getCenterX(rect) < x) {
-                        if (!bestCandidate) {
-                            bestCandidate = w;
-                        } else {
-                            const bestRect = bestCandidate.get_frame_rect();
-                            if (
-                                this._getCenterY(rect) ===
-                                    this._getCenterY(bestRect) &&
-                                this._getCenterX(rect) >
-                                    this._getCenterX(bestRect)
-                            )
-                                bestCandidate = w;
-                            else if (
-                                this._getCenterY(rect) !==
-                                    this._getCenterY(bestRect) &&
-                                Math.abs(y - this._getCenterY(rect)) <
-                                    Math.abs(
-                                        this._getCenterY(activeRect) -
-                                            this._getCenterY(bestRect)
-                                    )
-                            )
-                                bestCandidate = w;
-                        }
-                    }
-                });
+	            bestCandidate = windows.find(w => this._getCenterX(w.get_frame_rect()) < x);
                 break;
         }
 
